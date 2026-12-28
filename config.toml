@@ -1,0 +1,24 @@
+[audio]
+# "" = loa mặc định (loopback). Hoặc một phần tên thiết bị, xem: uv run python -m translator --list-devices
+device = ""
+# Ngưỡng tiếng nói tối thiểu (RMS, thang 0..1). Tăng nếu ồn nền bị nhận thành câu, giảm nếu mất tiếng nhỏ.
+min_rms = 0.006
+silence_ms = 500          # lặng bao lâu thì kết thúc đoạn
+soft_segment_s = 2.5      # đoạn dài hơn mức này thì chỉ cần lặng short_silence_ms là cắt
+short_silence_ms = 200
+max_segment_s = 6         # nói liên tục không nghỉ: cắt ở chỗ nhỏ tiếng nhất
+
+[asr]
+model_dir = "models/whisper-large-v3-turbo-int8-ov"
+device = "GPU"   # GPU = Intel Arc, CPU, NPU
+
+[translate]
+# "cli" = `claude -p` bằng tài khoản đã `claude auth login`; "api" = biến môi trường ANTHROPIC_API_KEY
+backend = "cli"
+target = "vi"    # "vi" hoặc "en"
+final_model = "claude-sonnet-5-6"
+draft_model = ""   # "claude-haiku-5-5" để bật bản nháp; ở chế độ cli nó hầu như không nhanh hơn
+history_lines = 30
+
+[meeting]
+profile = "meeting.md"
