@@ -73,6 +73,14 @@ try {
         Update-Path
         if (-not (Has claude)) { throw 'Khong cai duoc Claude Code. Xem https://code.claude.com/docs/en/setup' }
     }
+    # The app needs options that old releases lack (they fail with "unknown option --safe-mode").
+    if ((claude --help | Out-String) -notmatch '--safe-mode') {
+        Write-Host 'Ban Claude Code cu, dang cap nhat...'
+        claude update
+        if ((claude --help | Out-String) -notmatch '--safe-mode') {
+            $problems += 'Claude Code van la ban cu: chay "claude update" (cai bang winget thi "winget upgrade Anthropic.ClaudeCode").'
+        }
+    }
     # The installer does not always add its folder to PATH, and the app starts "claude" by name.
     $bin = "$env:USERPROFILE\.local\bin"
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')

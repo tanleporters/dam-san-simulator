@@ -124,6 +124,8 @@ class CliBackend:
     def _failure(process) -> str:
         process.stderr_file.seek(0)
         said = process.stderr_file.read().decode("utf-8", "replace").strip()[-400:]
+        if "unknown option" in said:
+            said = f"Claude Code bản cũ, hãy chạy \"claude update\" rồi mở lại app. ({said})"
         return said or f"không có thông báo (mã thoát {process.poll()}, hoặc quá {TIMEOUT_S} giây)"
 
     def __call__(self, message: str, on_text) -> str:
