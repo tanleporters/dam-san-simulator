@@ -1,0 +1,17 @@
+[project]
+name = "dam-san-simulator"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.25.0",
+    "huggingface-hub>=2.8.0",
+    "numpy>=2.5.5",
+    "openvino-genai>=2026.5.1.0",
+    "pyaudiowpatch>=0.2.12.9",
+    "uiautomation>=2.0.29",
+    "winrt-runtime>=4.2.1",
+    "winrt-windows-foundation>=4!10.0.28000.3231",
+    "winrt-windows-foundation-collections>=4!10.0.28000.3231",
+    "winrt-windows-media-speechsynthesis>=4!10.0.28000.3231",
+    "winrt-windows-storage-streams>=4!10.0.28000.3231",
+]
