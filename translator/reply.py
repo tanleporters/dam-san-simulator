@@ -8,9 +8,14 @@ from tkinter import ttk
 from . import speech, translate
 
 BG, PANEL, FG, DIM, READ = "#121212", "#1f1f1f", "#f0f0f0", "#9a9a9a", "#ffd479"
-STYLES = {"Lịch sự (です・ます)": "polite (desu/masu)",
-          "Kính ngữ với khách": "business honorific (keigo) for a client",
-          "Thân mật nội bộ": "casual, between close colleagues"}
+# Named after how deep one would bow; the first is the default. The Japanese itself stays serious.
+STYLES = {
+    "Gập 30° · Dân công sở ngoan hiền": "polite (desu/masu)",
+    "Gật 5° · Anh em cây khế": "casual, between close colleagues",
+    "Gập 90° · Khách là thượng đế": "business honorific (keigo) for a client",
+    "Dogeza · Lỡ tay xóa database": "the deepest formal apology in keigo, fit for a serious mistake; "
+                                    "apologize even if the request does not, but admit no facts it does not state",
+}
 SPEEDS = {"Chậm": 0.7, "Vừa": 0.85, "Bình thường": 1.0}
 DEFAULT_OUTPUT = "Loa mặc định"
 VOICES = {"Giọng nữ": "female", "Giọng nam": "male"}
@@ -101,7 +106,7 @@ class ReplyWindow:
                    command=lambda: self.ask("say")).pack(side="left")
         ttk.Button(row, text="Gợi ý trả lời", command=lambda: self.ask("suggest")).pack(side="left", padx=6)
         ttk.Combobox(row, textvariable=self.style, values=list(STYLES), state="readonly",
-                     width=20).pack(side="left")
+                     width=34).pack(side="left")
 
         quick = tk.Frame(window, bg=PANEL)
         quick.pack(fill="x", padx=10, pady=6)

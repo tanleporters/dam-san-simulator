@@ -119,7 +119,14 @@ Bấm **Trả lời…** (F2).
 
 ![Khung trả lời](docs/images/04-tra-loi.png)
 
-1. Gõ ý bằng tiếng Việt hoặc tiếng Anh, chọn mức lịch sự, bấm **Tạo câu** (Ctrl+Enter).
+1. Gõ ý bằng tiếng Việt hoặc tiếng Anh, chọn độ gập người, bấm **Tạo câu** (Ctrl+Enter).
+
+   | Chế độ | Giọng điệu | Dùng khi |
+   |---|---|---|
+   | Gập 30° · Dân công sở ngoan hiền (mặc định) | です・ます | Họp bình thường |
+   | Gật 5° · Anh em cây khế | Thân mật | Đồng nghiệp thân |
+   | Gập 90° · Khách là thượng đế | Kính ngữ | Khách hàng |
+   | Dogeza · Lỡ tay xóa database | Xin lỗi sâu nhất | Sự cố nghiêm trọng |
 2. Đọc dòng **Nghĩa** để chắc câu đúng ý bạn.
 3. Bấm **Nghe mẫu** (giọng nữ hoặc nam, ba mức tốc độ) và đọc theo vài lần.
 4. Đọc to các dòng **phiên âm màu vàng**, mỗi dòng một hơi. Hoặc **Sao chép tiếng Nhật** để dán vào chat.
