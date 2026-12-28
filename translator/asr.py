@@ -27,10 +27,14 @@ def glossary_terms(profile: str) -> list:
 
 class Whisper:
     def __init__(self, model_dir: Path, device: str, terms: list):
+        import openvino
         import openvino_genai
 
         if not model_dir.is_dir():
             raise RuntimeError(f"Chưa có model: {model_dir}. Xem README, mục Cài đặt.")
+        if not any(name.startswith(device) for name in openvino.Core().available_devices):
+            device = "CPU"  # no Intel GPU/NPU on this machine
+        self.device = device
         cache = model_dir.parent / "cache"
         self.pipeline = openvino_genai.WhisperPipeline(str(model_dir), device, CACHE_DIR=str(cache))
         self.set_terms(terms)

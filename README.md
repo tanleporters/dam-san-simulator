@@ -7,6 +7,13 @@ Dịch họp tiếng Nhật real-time và soạn câu trả lời.
 
 ## Cài đặt
 
+Windows 10/11 64-bit, có mạng, trống khoảng 4 GB. Nhấp đúp **`Setup.cmd`**. Script cài uv, Python và thư
+viện, Visual C++ Runtime, model Whisper, giọng tiếng Nhật (hỏi quyền quản trị), Claude Code, đăng nhập
+Claude và tạo shortcut trên Desktop. Chạy lại được; phần đã có sẽ được bỏ qua. Mỗi người đăng nhập tài
+khoản Claude của mình.
+
+Cài thủ công:
+
 ```powershell
 uv sync
 uv run hf download OpenVINO/whisper-large-v3-turbo-int8-ov --local-dir models/whisper-large-v3-turbo-int8-ov
