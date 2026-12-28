@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -92,9 +93,16 @@ class CliBackend:
     """
 
     def __init__(self, model: str, system: str, executable: str = "claude"):
+        found = shutil.which(executable)
+        if not found:
+            raise RuntimeError("Không tìm thấy claude. Chạy Setup.cmd rồi mở lại app.")
+        if found.lower().endswith((".cmd", ".bat")):
+            # cmd.exe would cut the multi-line system prompt apart.
+            raise RuntimeError(f"Bản claude cài bằng npm ({found}) không dùng được. Cài bản native: "
+                               "irm https://claude.ai/install.ps1 | iex")
         self.directory = tempfile.TemporaryDirectory()  # no project files or CLAUDE.md
         self.command = [
-            executable, "-p", "--input-format", "stream-json", "--output-format", "stream-json",
+            found, "-p", "--input-format", "stream-json", "--output-format", "stream-json",
             "--verbose", "--include-partial-messages", "--model", model, "--effort", "low",
             "--system-prompt", system, "--tools", "", "--strict-mcp-config", "--safe-mode",
             "--no-session-persistence",
@@ -103,10 +111,20 @@ class CliBackend:
         self.spares = [self._spawn() for _ in range(PARALLEL)]
 
     def _spawn(self):
-        return subprocess.Popen(
+        # A file, not a pipe: nothing reads stderr while the process runs.
+        stderr = tempfile.TemporaryFile()
+        process = subprocess.Popen(
             self.command, cwd=self.directory.name, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
+            stderr=stderr, encoding="utf-8", errors="replace",
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        process.stderr_file = stderr
+        return process
+
+    @staticmethod
+    def _failure(process) -> str:
+        process.stderr_file.seek(0)
+        said = process.stderr_file.read().decode("utf-8", "replace").strip()[-400:]
+        return said or f"không có thông báo (mã thoát {process.poll()}, hoặc quá {TIMEOUT_S} giây)"
 
     def __call__(self, message: str, on_text) -> str:
         with self.lock:
@@ -118,8 +136,11 @@ class CliBackend:
         watchdog.start()
         try:
             request = {"type": "user", "message": {"role": "user", "content": message}}
-            process.stdin.write(json.dumps(request, ensure_ascii=False) + "\n")
-            process.stdin.close()
+            try:
+                process.stdin.write(json.dumps(request, ensure_ascii=False) + "\n")
+                process.stdin.close()
+            except OSError:
+                pass  # it already exited; what it printed says why
             text = ""
             for line in process.stdout:
                 try:
@@ -135,17 +156,20 @@ class CliBackend:
                     if event.get("is_error"):
                         raise RuntimeError(f"claude: {event.get('result') or event.get('subtype')}")
                     return event.get("result") or text
-            raise RuntimeError("claude thoát mà không trả kết quả (quá thời gian hoặc lỗi CLI)")
+            process.wait(timeout=TIMEOUT_S)
+            raise RuntimeError(f"claude không trả kết quả: {self._failure(process)}")
         finally:
             watchdog.cancel()
             process.kill()
             process.wait()
             process.stdout.close()
+            process.stderr_file.close()
 
     def close(self):
         for process in self.spares:
             process.kill()
             process.wait()
+            process.stderr_file.close()
         self.directory.cleanup()
 
 

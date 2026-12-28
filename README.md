@@ -166,6 +166,7 @@ thanh ảo làm micro (không kèm theo app).
 | "Không thấy phụ đề Teams" | Bật Captions trong cuộc họp và giữ khung mở |
 | "Phụ đề Teams không phải tiếng Nhật" | Đổi Spoken language sang Japanese |
 | "Máy chưa có giọng tiếng Nhật" | Chạy lại `Setup.cmd`, hoặc thêm giọng trong Settings |
+| Hiện chữ Nhật nhưng `[không dịch được: …]` | Chạy `uv run python -m translator --check` trong thư mục app để xem lý do; thường do chưa đăng nhập, `claude` cũ (`claude update`) hoặc tài khoản không dùng được model trong `config.toml` |
 | Tên riêng bị nhận sai | Thêm vào Thuật ngữ trong Hồ sơ họp |
 | Phụ đề trễ nhiều | Tắt Bản nháp nhanh, đóng bớt ứng dụng dùng GPU, hoặc giảm `soft_segment_s` |
 | `Setup.cmd` báo lỗi khi `uv sync` | Đóng app rồi chạy lại |

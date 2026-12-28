@@ -184,7 +184,9 @@ class Pipeline:
             except Exception as error:
                 self.events.put(("status", f"Lỗi dịch câu {number}: {error}"))
                 if not previous:
-                    self.events.put(("final", number, "[không dịch được]"))
+                    # In the line itself: the status bar is overwritten by the next segment.
+                    reason = " ".join(str(error).split())[:300]
+                    self.events.put(("final", number, f"[không dịch được: {reason}]"))
                 self._record(number, error=str(error))
                 continue
             text, revisions = translate.parse_reply(reply)

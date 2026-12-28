@@ -106,6 +106,12 @@ try {
     $selfTest = 'from pathlib import Path; import numpy as np; from translator.asr import Whisper; w = Whisper(Path(''models/' + $model + '''), ''GPU'', []); w(np.zeros(16000, np.float32)); print(''Whisper chay tren'', w.device)'
     uv run --frozen python -c $selfTest
     Check 'Nap Whisper'
+
+    Step 'Kiem tra: dich thu mot cau bang Claude'
+    uv run --frozen python -m translator --check
+    if ($LASTEXITCODE -ne 0) {
+        $problems += 'Chua dich duoc: xem dong "DICH LOI" o tren. Thu "claude update" va "claude auth login".'
+    }
 }
 catch {
     Write-Host "`nCAI DAT CHUA XONG: $($_.Exception.Message)" -ForegroundColor Red

@@ -1,5 +1,7 @@
 import argparse
 import queue
+import shutil
+import subprocess
 import sys
 import time
 import tomllib
@@ -41,10 +43,34 @@ def print_events(events: queue.Queue):
         print(f"{number} => {text}")
 
 
+def check_translation(settings: dict) -> int:
+    """Translate one sentence the way the app does, and print why if it cannot."""
+    print(f"backend = {settings['backend']}, model = {settings['final_model']}")
+    if settings["backend"] == "cli":
+        claude = shutil.which("claude")
+        print(f"claude: {claude or 'KHÔNG TÌM THẤY'}")
+        if claude:
+            for arguments in (["--version"], ["auth", "status"]):
+                subprocess.run([claude, *arguments])
+    try:
+        backend = translate.make_backend(settings["backend"], settings["final_model"],
+                                         translate.system_prompt(settings["target"], "", False))
+        try:
+            reply = backend(translate.user_message([], "お世話になっております。"), lambda _: None)
+        finally:
+            backend.close()
+    except Exception as error:
+        print(f"\nDỊCH LỖI: {error}")
+        return 1
+    print(f"\nDịch được: {reply}")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(prog="translator")
     parser.add_argument("--config", default=ROOT / "config.toml", type=Path)
     parser.add_argument("--list-devices", action="store_true")
+    parser.add_argument("--check", action="store_true", help="dịch thử một câu, in lý do nếu lỗi")
     parser.add_argument("--wav", help="chạy trên file WAV, in kết quả ra console")
     parser.add_argument("--asr-only", action="store_true", help="chỉ nhận dạng, không gọi Claude")
     args = parser.parse_args()
@@ -56,6 +82,8 @@ def main():
         return
 
     config = tomllib.loads(args.config.read_text(encoding="utf-8"))
+    if args.check:
+        sys.exit(check_translation(config["translate"]))
     if not args.wav:
         if args.asr_only:
             sys.exit("--asr-only cần --wav")
