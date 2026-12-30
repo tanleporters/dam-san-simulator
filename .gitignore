@@ -5,3 +5,5 @@ logs/
 samples/
 meeting.md
 ui_state.json
+.installed_version
+config.toml.new

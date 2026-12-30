@@ -8,6 +8,13 @@ import tomllib
 import wave
 from pathlib import Path
 
+# Opening the window (no arguments) updates first, before any package is loaded and can be replaced.
+if __name__ == "__main__" and len(sys.argv) == 1:
+    from . import updater
+
+    if updater.startup(Path(__file__).resolve().parent.parent):
+        sys.exit()
+
 import numpy as np
 
 from . import translate

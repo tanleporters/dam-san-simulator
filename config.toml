@@ -1,3 +1,6 @@
+[update]
+auto = true   # tự tải bản mới từ GitHub mỗi khi mở app; false để giữ nguyên bản đang có
+
 [audio]
 # "" = loa mặc định (loopback). Hoặc một phần tên thiết bị, xem: uv run python -m translator --list-devices
 device = ""

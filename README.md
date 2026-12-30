@@ -27,6 +27,14 @@ Trợ lý họp tiếng Nhật trên Windows:
 - Nên có GPU Intel (Arc, Iris Xe). Không có thì Whisper chạy bằng CPU và chậm hơn đáng kể.
 - Được công ty cho phép đưa nội dung họp vào Claude.
 
+## Tự cập nhật
+
+Mỗi lần mở, app kiểm tra nhánh `main` trên GitHub; có bản mới thì tải, cài rồi mở lại. Không có mạng thì
+chạy bản đang có. `meeting.md`, biên bản, log và model được giữ nguyên. Nếu bạn đã sửa `config.toml`, file
+của bạn được giữ và bản mặc định mới nằm ở `config.toml.new`. Thư mục clone bằng git chỉ được `git pull`
+khi đang ở `main` và không có thay đổi. Tắt bằng `auto = false` trong mục `[update]` của `config.toml`.
+Nhật ký: `logs/update.log`.
+
 ## 2. Cài đặt
 
 1. Tải mã nguồn: trên GitHub bấm **Code → Download ZIP**, giải nén vào một thư mục cố định.
