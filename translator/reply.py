@@ -5,7 +5,7 @@ import threading
 import tkinter as tk
 from tkinter import ttk
 
-from . import speech, translate
+from . import speech, translate, voice
 
 BG, PANEL, FG, DIM, READ = "#121212", "#1f1f1f", "#f0f0f0", "#9a9a9a", "#ffd479"
 # Named after how deep one would bow; the first is the default. The Japanese itself stays serious.
@@ -88,11 +88,16 @@ class ReplyWindow:
         self.app = app
         self.backend = None
         self.lock = threading.Lock()
+        self.microphone = None
+        self.recognizer = None
+        self.recognizer_lock = threading.Lock()
         self.window = window = tk.Toplevel(app.root, bg=PANEL)
         window.title("Dam-san simulator — Trả lời")
         window.geometry("760x620")
         window.attributes("-topmost", True)
-        window.protocol("WM_DELETE_WINDOW", window.withdraw)
+        window.protocol("WM_DELETE_WINDOW", self.hide)
+        window.bind("<KeyPress-F4>", lambda _event: self.start_talking())
+        window.bind("<KeyRelease-F4>", lambda _event: self.stop_talking())
 
         self.input = tk.Text(window, height=3, bg=BG, fg=FG, insertbackground=FG, wrap="word",
                              borderwidth=0, padx=10, pady=8, font=("Segoe UI", 12))
@@ -107,6 +112,10 @@ class ReplyWindow:
         ttk.Button(row, text="Gợi ý trả lời", command=lambda: self.ask("suggest")).pack(side="left", padx=6)
         ttk.Combobox(row, textvariable=self.style, values=list(STYLES), state="readonly",
                      width=34).pack(side="left")
+        talk = ttk.Button(row, text="🎤 Giữ để nói (F4)")
+        talk.pack(side="left", padx=6)
+        talk.bind("<ButtonPress-1>", lambda _event: self.start_talking())
+        talk.bind("<ButtonRelease-1>", lambda _event: self.stop_talking())
 
         quick = tk.Frame(window, bg=PANEL)
         quick.pack(fill="x", padx=10, pady=6)
@@ -138,6 +147,51 @@ class ReplyWindow:
         self.result.tag_configure("ja", foreground=DIM, font=("Yu Gothic UI", 11))
         self.input.focus_set()
 
+    def hide(self):
+        self._release_microphone()
+        self.window.withdraw()
+
+    def start_talking(self):
+        if self.microphone:  # key auto-repeat
+            return
+        try:
+            self.microphone = voice.Microphone()
+        except Exception as error:
+            self._say_status(f"Không mở được micro: {error}", error=True)
+            return
+        self._say_status("Đang nghe bạn nói tiếng Việt… thả ra khi xong. Nhớ tắt mic Teams.")
+
+    def _release_microphone(self):
+        microphone, self.microphone = self.microphone, None
+        return microphone.stop() if microphone else None
+
+    def stop_talking(self):
+        samples = self._release_microphone()
+        if samples is None:
+            return
+        if not voice.long_enough(samples):
+            self._say_status("Giữ nút trong lúc nói, thả ra khi nói xong.", error=True)
+            return
+        self._say_status("Đang nhận dạng… (lần đầu phải tải model khoảng 37 MB)")
+
+        def work():
+            with self.recognizer_lock:
+                if self.recognizer is None:
+                    self.recognizer = voice.Recognizer()
+                return self.recognizer.transcribe(samples)
+
+        def done(text, error):
+            if error:
+                self._say_status(f"Không nhận dạng được: {error}", error=True)
+            elif not text:
+                self._say_status("Không nghe thấy gì, kiểm tra micro mặc định của Windows.", error=True)
+            else:
+                self.input.delete("1.0", "end")
+                self.input.insert("1.0", text)
+                self.ask("say")
+
+        self.app.background(work, done)
+
     def show_window(self):
         self.window.deiconify()
         self.window.lift()
@@ -165,7 +219,7 @@ class ReplyWindow:
         def work():
             with self.lock:
                 if self.backend is None or self.backend[0] != system:
-                    self.close()
+                    self._close_backend()
                     settings = self.app.config["translate"]
                     self.backend = (system, translate.make_backend(
                         settings["backend"], settings["final_model"], system))
@@ -216,6 +270,10 @@ class ReplyWindow:
                             lambda _result, error: self._say_status(str(error) if error else "", bool(error)))
 
     def close(self):
+        self._release_microphone()
+        self._close_backend()
+
+    def _close_backend(self):
         if self.backend:
             self.backend[1].close()
             self.backend = None

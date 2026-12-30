@@ -121,6 +121,11 @@ Bấm **Trả lời…** (F2).
 
 1. Gõ ý bằng tiếng Việt hoặc tiếng Anh, chọn độ gập người, bấm **Tạo câu** (Ctrl+Enter).
 
+   Hoặc **giữ nút 🎤 (F4)**, nói tiếng Việt, thả ra: app ghi thành chữ rồi tự tạo câu. Nhận dạng chạy trên
+   máy bằng [tinyasr](https://github.com/dkaraush/tinyasr), dùng micro mặc định của Windows. **Tắt mic Teams
+   trước khi nói**, nếu không cả phòng nghe thấy. Model chỉ nhận tiếng Việt, từ tiếng Anh chen vào dễ bị ghi
+   sai, nên đọc lại ô chữ và dòng Nghĩa.
+
    | Chế độ | Giọng điệu | Dùng khi |
    |---|---|---|
    | Gập 30° · Dân công sở ngoan hiền (mặc định) | です・ます | Họp bình thường |

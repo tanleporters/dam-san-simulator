@@ -73,6 +73,10 @@ try {
         Update-Path
         if (-not (Has claude)) { throw 'Khong cai duoc Claude Code. Xem https://code.claude.com/docs/en/setup' }
     }
+    # Vietnamese dictation for the reply window (tinyasr); the app can also download it on first use.
+    uv run python -m translator.voice
+    if ($LASTEXITCODE) { $problems += 'Chua tai duoc model tinyasr (noi tieng Viet); app se tai lai khi dung lan dau.' }
+
     # The app needs options that old releases lack (they fail with "unknown option --safe-mode").
     if ((claude --help | Out-String) -notmatch '--safe-mode') {
         Write-Host 'Ban Claude Code cu, dang cap nhat...'
