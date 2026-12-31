@@ -18,7 +18,7 @@ if __name__ == "__main__" and len(sys.argv) == 1:
 import numpy as np
 
 from . import translate
-from .asr import Whisper, glossary_terms
+from .asr import glossary_terms, load_recognizer
 from .audio import RATE, Resampler, list_loopback_devices
 from .pipeline import Pipeline
 
@@ -103,12 +103,19 @@ def main():
     profile = profile_path.read_text(encoding="utf-8") if profile_path.is_file() else ""
     samples = read_wav(args.wav)
 
-    print("Đang nạp Whisper (lần đầu có thể mất vài phút)...")
-    asr = Whisper(ROOT / config["asr"]["model_dir"], config["asr"]["device"], glossary_terms(profile))
+    print("Đang nạp model nhận dạng (lần đầu có thể mất vài phút)...")
+    asr = load_recognizer(ROOT, config["asr"], glossary_terms(profile))
 
     if args.asr_only:
         started = time.monotonic()
-        text = asr(samples)
+        if hasattr(asr, "run"):
+            chunks, lines = queue.Queue(), {}
+            chunks.put(samples)
+            chunks.put(None)
+            asr.run(chunks, lambda key, japanese, _translate: lines.__setitem__(key, japanese), print)
+            text = "\n".join(lines.values())
+        else:
+            text = asr(samples)
         print(f"{len(samples) / RATE:.1f}s âm thanh, ASR {time.monotonic() - started:.2f}s\n{text}")
         return
 

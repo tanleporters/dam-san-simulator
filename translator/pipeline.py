@@ -46,7 +46,8 @@ class Pipeline:
         self.drafts = queue.Queue() if draft_backend else None
         self.requested: dict = {}  # number -> Japanese last sent, a grown sentence is queued again
         self.shown: dict = {}  # number -> length of the Japanese behind the translation shown
-        workers = [(self._segment,), (self._recognize,)]
+        # A streaming recognizer (it has `run`) finds the sentences itself; the other gets segments.
+        workers = [(self._stream,)] if hasattr(asr, "run") else [(self._segment,), (self._recognize,)]
         workers += [(self._translate_final, final_backend)] * translate.PARALLEL
         if draft_backend:
             workers.append((self._translate_draft, draft_backend))
@@ -55,18 +56,20 @@ class Pipeline:
         for thread in self.threads:
             thread.start()
 
-    def submit(self, key, japanese: str):
-        """Add or update a line whose text is already recognized. Call before ending the input."""
+    def submit(self, key, japanese: str, translate_now: bool = True):
+        """Add or update a line whose text is already recognized; `translate_now=False` only shows it,
+        for text that is still changing. Call before ending the input."""
         with self.lock:
             number = self.keys.get(key)
             if number is None:
                 self.lines.append([japanese, ""])
                 number = self.keys[key] = len(self.lines)
-            elif self.lines[number - 1][0] == japanese:
-                return
-            else:
-                self.lines[number - 1][0] = japanese
-        self.events.put(("source", number, japanese))
+            changed = self.lines[number - 1][0] != japanese or not self.lines[number - 1][1]
+            self.lines[number - 1][0] = japanese
+        if changed:
+            self.events.put(("source", number, japanese))
+        if not translate_now:
+            return
         self.finals.put(number)
         if self.drafts:
             self.drafts.put(number)
@@ -77,6 +80,20 @@ class Pipeline:
             thread.join()
         if self.log:
             self.log.close()
+
+    def _stream(self):
+        try:
+            self.asr.run(self.audio, self.submit, lambda message: self.events.put(("status", message)))
+        except Exception as error:
+            self.events.put(("status", f"Lỗi nhận dạng: {error}"))
+        finally:
+            self._end_translation()
+
+    def _end_translation(self):
+        for _ in range(translate.PARALLEL):
+            self.finals.put(None)
+        if self.drafts:
+            self.drafts.put(None)
 
     def _segment(self):
         previous_end = 0.0
@@ -131,10 +148,7 @@ class Pipeline:
             self.finals.put(number)
             if self.drafts:
                 self.drafts.put(number)
-        for _ in range(translate.PARALLEL):
-            self.finals.put(None)
-        if self.drafts:
-            self.drafts.put(None)
+        self._end_translation()
 
     def _request(self, number: int) -> str:
         with self.lock:

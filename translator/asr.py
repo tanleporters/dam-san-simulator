@@ -25,6 +25,15 @@ def glossary_terms(profile: str) -> list:
     return re.findall(r"^\s*-\s*([^=\n]*[\u3040-\u30ff\u4e00-\u9fff][^=\n]*?)\s*=", profile, re.M)
 
 
+def load_recognizer(root: Path, settings: dict, terms: list):
+    """The engine chosen in config.toml: streaming tinyasr, or Whisper on finished segments."""
+    if settings.get("engine", "tinyasr") == "whisper":
+        return Whisper(root / settings["model_dir"], settings["device"], terms)
+    from .stream import StreamingRecognizer
+
+    return StreamingRecognizer(terms)
+
+
 class Whisper:
     def __init__(self, model_dir: Path, device: str, terms: list):
         import openvino

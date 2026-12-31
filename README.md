@@ -24,7 +24,7 @@ Trợ lý họp tiếng Nhật trên Windows:
 
 - Windows 10 hoặc 11 bản 64-bit, có mạng, trống khoảng 4 GB.
 - Tài khoản Claude của riêng bạn (gói trả phí hoặc API key).
-- Nên có GPU Intel (Arc, Iris Xe). Không có thì Whisper chạy bằng CPU và chậm hơn đáng kể.
+- CPU đủ mạnh (từ 8 luồng) cho tinyasr. GPU Intel chỉ cần khi chọn `asr.engine = "whisper"`.
 - Được công ty cho phép đưa nội dung họp vào Claude.
 
 ## Tự cập nhật
@@ -96,7 +96,7 @@ khi người nói nói tiếp. Claude có thể sửa một câu trước đó n
 ![Hồ sơ cuộc họp](docs/images/03-ho-so-hop.png)
 
 - Chủ đề, người tham dự và vai trò giúp Claude hiểu ai đang làm gì.
-- Mỗi dòng `- tiếng Nhật = cách dịch` là một thuật ngữ. Phần tiếng Nhật còn được đưa cho Whisper, giúp
+- Mỗi dòng `- tiếng Nhật = cách dịch` là một thuật ngữ. Phần tiếng Nhật còn được đưa cho bộ nhận dạng, giúp
   nhận đúng tên người, địa danh và tên dự án.
 - Bấm **Lưu**, rồi **Bắt đầu** để áp dụng. Nội dung nằm trong `meeting.md` trên máy bạn.
 
@@ -106,7 +106,7 @@ Có hai cách:
 
 | | Nguồn = loa / tai nghe | Nguồn = Phụ đề Teams |
 |---|---|---|
-| Nhận dạng tiếng Nhật | Whisper trên máy bạn | Teams |
+| Nhận dạng tiếng Nhật | tinyasr (hoặc Whisper) trên máy bạn | Teams |
 | Tên người nói | Không | Có |
 | Dùng với YouTube, Zoom, Meet | Được | Không |
 
@@ -163,6 +163,7 @@ thanh ảo làm micro (không kèm theo app).
 | `audio.min_rms` | Ngưỡng tiếng nói. Tăng nếu ồn nền bị nhận thành chữ, giảm nếu mất tiếng nhỏ |
 | `audio.soft_segment_s`, `short_silence_ms` | Đoạn dài hơn mức này thì chỉ cần nghỉ ngắn là cắt |
 | `audio.max_segment_s` | Nói liên tục thì cắt sau tối đa bấy nhiêu giây |
+| `asr.engine` | `tinyasr` (mặc định, chữ hiện ngay khi đang nói, chạy bằng CPU) hoặc `whisper` |
 | `asr.device` | `GPU`, `NPU` hoặc `CPU` |
 | `translate.backend` | `cli` (tài khoản đã đăng nhập) hoặc `api` (`ANTHROPIC_API_KEY`) |
 | `translate.final_model` | Model dịch |

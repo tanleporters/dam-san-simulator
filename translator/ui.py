@@ -13,7 +13,7 @@ from tkinter import filedialog, messagebox, ttk
 import numpy as np
 
 from . import translate
-from .asr import Whisper, glossary_terms
+from .asr import glossary_terms, load_recognizer
 from .audio import Loopback, list_loopback_devices
 from .pipeline import Pipeline
 from .reply import ReplyWindow
@@ -100,7 +100,7 @@ class App:
                              ("<Control-equal>", lambda: self._zoom(1)), ("<Control-plus>", lambda: self._zoom(1)),
                              ("<Control-minus>", lambda: self._zoom(-1))):
             self.root.bind(keys, lambda _event, run=action: run())
-        self._set_status("Đang nạp Whisper… (lần đầu có thể mất vài phút)")
+        self._set_status("Đang nạp model nhận dạng… (lần đầu có thể mất vài phút)")
         self._hint()
         self.background(self._load_asr, self._asr_loaded)
         self.root.after(50, self._poll)
@@ -256,12 +256,11 @@ class App:
         threading.Thread(target=run, daemon=True).start()
 
     def _load_asr(self):
-        settings = self.config["asr"]
-        return Whisper(self.root_dir / settings["model_dir"], settings["device"], [])
+        return load_recognizer(self.root_dir, self.config["asr"], [])
 
     def _asr_loaded(self, asr, error):
         if error:
-            self._set_status(f"Không nạp được Whisper: {error}", error=True)
+            self._set_status(f"Không nạp được model nhận dạng: {error}", error=True)
             return
         self.asr = asr
         self._set_idle("Sẵn sàng. Bấm Bắt đầu.")

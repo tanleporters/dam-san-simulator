@@ -12,6 +12,9 @@ short_silence_ms = 200
 max_segment_s = 6         # nói liên tục không nghỉ: cắt ở chỗ nhỏ tiếng nhất
 
 [asr]
+# "tinyasr" = chữ hiện ngay khi đang nói, chạy bằng CPU; "whisper" = nhận dạng từng đoạn (GPU Intel)
+engine = "tinyasr"
+# Hai dòng dưới chỉ dùng cho whisper
 model_dir = "models/whisper-large-v3-turbo-int8-ov"
 device = "GPU"   # GPU = Intel Arc, CPU, NPU
 
